@@ -1,0 +1,86 @@
+"""Las 7 voces del catálogo histórico de eJoi (antes en eJoi-BE `tts.constants.ts`).
+
+Edades y estilos son una primera curaduría: ajustarlos al escucharlas.
+"""
+
+CATALOG_VOICES: list[dict] = [
+    {
+        "catalog_key": "NORAH",
+        "elevenlabs_voice_id": "kcQkGnn0HAT2JRDQ4Ljp",
+        "name": "Norah",
+        "description": "Femenina, cálida y serena.",
+        "gender": "femenino",
+        "age_min": 24,
+        "age_max": 40,
+        "styles": ["calido", "sereno"],
+        "energy": "balanced",
+    },
+    {
+        "catalog_key": "CRISTINA",
+        "elevenlabs_voice_id": "nTkjq09AuYgsNR8E4sDe",
+        "name": "Cristina",
+        "description": "Femenina, clara y cercana.",
+        "gender": "femenino",
+        "age_min": 26,
+        "age_max": 42,
+        "styles": ["profesional", "calido"],
+        "energy": "balanced",
+    },
+    {
+        "catalog_key": "LIZY",
+        "elevenlabs_voice_id": "br0MPoLVxuslVxf61qHn",
+        "name": "Lizy",
+        "description": "Femenina, joven y enérgica.",
+        "gender": "femenino",
+        "age_min": 18,
+        "age_max": 30,
+        "styles": ["energico", "jugueton"],
+        "energy": "intense",
+    },
+    {
+        "catalog_key": "DAVID_DEEP",
+        "elevenlabs_voice_id": "K3TeN3ZVK8wnOeJ0NYqZ",
+        "name": "David · profundo",
+        "description": "Masculina, grave y tranquila.",
+        "gender": "masculino",
+        "age_min": 30,
+        "age_max": 50,
+        "styles": ["seguro", "sereno"],
+        "energy": "soft",
+    },
+    {
+        "catalog_key": "DAVID_INTENSE",
+        "elevenlabs_voice_id": "id7LQ3n0ft94moeTT1ER",
+        "name": "David · intenso",
+        "description": "Masculina, intensa y segura.",
+        "gender": "masculino",
+        "age_min": 26,
+        "age_max": 45,
+        "styles": ["seguro", "energico"],
+        "energy": "intense",
+    },
+    {
+        "catalog_key": "ABEL",
+        "elevenlabs_voice_id": "452WrNT9o8dphaYW5YGU",
+        "name": "Abel",
+        "description": "Masculina, joven y cercana.",
+        "gender": "masculino",
+        "age_min": 20,
+        "age_max": 34,
+        "styles": ["calido", "jugueton"],
+        "energy": "balanced",
+    },
+    {
+        "catalog_key": "ALEJANDRO",
+        "elevenlabs_voice_id": "0cheeVA5B3Cv6DGq65cT",
+        "name": "Alejandro",
+        "description": "Masculina, cálida y profesional.",
+        "gender": "masculino",
+        "age_min": 26,
+        "age_max": 42,
+        "styles": ["calido", "profesional"],
+        "energy": "balanced",
+    },
+]
+
+CATALOG_KEYS = {voice["catalog_key"] for voice in CATALOG_VOICES}
