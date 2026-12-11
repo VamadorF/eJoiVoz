@@ -41,8 +41,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origins,
+            # La web manda la cookie de sesión (credentials: include) y sus propias cabeceras.
+            allow_credentials=True,
             allow_methods=["GET", "POST"],
-            allow_headers=["Authorization", "Content-Type"],
+            allow_headers=["Authorization", "Content-Type", "X-Client", "X-Requested-With"],
         )
 
     @app.get("/health", tags=["health"])

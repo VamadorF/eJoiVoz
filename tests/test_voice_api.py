@@ -232,3 +232,28 @@ async def test_health(client):
 
 
 assert EJOI_BE  # usado por los fixtures
+
+
+async def test_cors_allows_web_client_headers(settings):
+    import httpx as _httpx
+
+    from ejoivoz.main import create_app
+
+    settings.cors_origins = ["https://www.ejoi.cl"]
+    app = create_app(settings)
+    async with _httpx.AsyncClient(
+        transport=_httpx.ASGITransport(app=app), base_url="http://voz.test"
+    ) as c:
+        res = await c.options(
+            "/v1/calls",
+            headers={
+                "Origin": "https://www.ejoi.cl",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": (
+                    "authorization,content-type,x-client,x-requested-with"
+                ),
+            },
+        )
+    assert res.status_code == 200
+    assert res.headers["access-control-allow-origin"] == "https://www.ejoi.cl"
+    assert res.headers["access-control-allow-credentials"] == "true"
