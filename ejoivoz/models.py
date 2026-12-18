@@ -23,7 +23,9 @@ class VoiceProfile(Base):
     __tablename__ = "voice_profile"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    elevenlabs_voice_id: Mapped[str] = mapped_column(String(64), unique=True)
+    # Proveedor de TTS de la voz (elevenlabs | fish) y su id allá.
+    provider: Mapped[str] = mapped_column(String(20), default="elevenlabs", index=True)
+    provider_voice_id: Mapped[str] = mapped_column(String(64), unique=True)
     catalog_key: Mapped[str | None] = mapped_column(String(40), unique=True)
     name: Mapped[str] = mapped_column(String(120))
     description: Mapped[str | None] = mapped_column(Text)
@@ -74,15 +76,17 @@ class VoiceAudio(Base):
 
 
 class CallSession(Base):
-    """Llamada en vivo: una sala de LiveKit con el agente del companion."""
+    """Llamada en vivo con Fish Audio Converse (ver `ejoivoz.converse`)."""
 
     __tablename__ = "call_session"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     user_id: Mapped[str] = mapped_column(String(36), index=True)
     companion_id: Mapped[str] = mapped_column(String(36))
-    room_name: Mapped[str] = mapped_column(String(120), unique=True)
-    status: Mapped[str] = mapped_column(String(20), default="created")  # created | ended
+    room_name: Mapped[str] = mapped_column(String(120), unique=True)  # nombre para logs
+    status: Mapped[str] = mapped_column(String(20), default="created")  # created | active | ended
+    # Voz, instrucciones y límites de la llamada (CallConfig), fijados al crearla.
+    config: Mapped[dict | None] = mapped_column(JSON)
     end_reason: Mapped[str | None] = mapped_column(String(40))
     max_seconds: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

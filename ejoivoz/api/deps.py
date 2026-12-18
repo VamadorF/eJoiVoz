@@ -13,6 +13,7 @@ from ..db import get_session
 from ..ejoi_backend import Companion, EjoiBackendClient, EjoiBackendError
 from ..security import AuthError, AuthUser, verify_access_token
 from ..voice.elevenlabs import ElevenLabsClient
+from ..voice.fish import FishAudioClient
 from ..voice.service import CompanionVoiceService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -35,28 +36,45 @@ def get_ejoi_backend(request: Request) -> EjoiBackendClient:
 
 
 async def current_user(
+    request: Request,
     settings: SettingsDep,
+    backend: Annotated[EjoiBackendClient, Depends(get_ejoi_backend)],
     authorization: Annotated[str | None, Header()] = None,
 ) -> AuthUser:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Falta el token de acceso.")
+    token = authorization[7:].strip()
+    if settings.jwt_secret:
+        try:
+            return verify_access_token(token, settings.jwt_secret)
+        except AuthError as exc:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from exc
+
+    # Sin JWT_SECRET: eJoi-BE valida el token al devolver el companion del usuario.
     try:
-        return verify_access_token(authorization[7:].strip(), settings.jwt_secret)
-    except AuthError as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from exc
+        companion = await backend.get_my_companion(token)
+    except EjoiBackendError as exc:
+        raise HTTPException(exc.status_code, str(exc)) from exc
+    if not companion.user_id:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesión no válida.")
+    request.state.companion = companion
+    return AuthUser(user_id=companion.user_id, token=token)
 
 
 UserDep = Annotated[AuthUser, Depends(current_user)]
 
 
 async def current_companion(
+    request: Request,
     user: UserDep,
     backend: Annotated[EjoiBackendClient, Depends(get_ejoi_backend)],
 ) -> Companion:
-    try:
-        companion = await backend.get_my_companion(user.token)
-    except EjoiBackendError as exc:
-        raise HTTPException(exc.status_code, str(exc)) from exc
+    companion = getattr(request.state, "companion", None)
+    if companion is None:
+        try:
+            companion = await backend.get_my_companion(user.token)
+        except EjoiBackendError as exc:
+            raise HTTPException(exc.status_code, str(exc)) from exc
     if companion.user_id and companion.user_id != user.user_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "El companion no es tuyo.")
     return Companion(
@@ -73,10 +91,22 @@ async def current_companion(
 CompanionDep = Annotated[Companion, Depends(current_companion)]
 
 
+def get_fish(request: Request) -> FishAudioClient:
+    return request.app.state.fish
+
+
 def voice_service(
-    db: DbDep, elevenlabs: Annotated[ElevenLabsClient, Depends(get_elevenlabs)]
+    db: DbDep,
+    settings: SettingsDep,
+    elevenlabs: Annotated[ElevenLabsClient, Depends(get_elevenlabs)],
+    fish: Annotated[FishAudioClient, Depends(get_fish)],
 ) -> CompanionVoiceService:
-    return CompanionVoiceService(db, elevenlabs)
+    return CompanionVoiceService(
+        db,
+        provider=settings.tts_provider,
+        synthesizers={"elevenlabs": elevenlabs, "fish": fish},
+        elevenlabs=elevenlabs,
+    )
 
 
 VoiceServiceDep = Annotated[CompanionVoiceService, Depends(voice_service)]

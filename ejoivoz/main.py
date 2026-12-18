@@ -13,6 +13,7 @@ from .config import Settings, get_settings
 from .db import dispose_engine, init_engine
 from .ejoi_backend import EjoiBackendClient
 from .voice.elevenlabs import ElevenLabsClient
+from .voice.fish import FishAudioClient
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -33,6 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         tts_model=settings.elevenlabs_tts_model,
         design_model=settings.elevenlabs_voice_design_model,
     )
+    app.state.fish = FishAudioClient(settings.fish_api_key, model=settings.fish_tts_model)
+    calls.setup_call_clients(app, settings)
     app.state.ejoi_backend = EjoiBackendClient(
         settings.ejoi_be_url, timeout=settings.ejoi_be_timeout_seconds
     )
@@ -52,8 +55,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {
             "ok": True,
             "service": "ejoivoz",
+            "ttsProvider": settings.tts_provider,
+            "fish": app.state.fish.configured,
             "elevenlabs": app.state.elevenlabs.configured,
-            "livekit": settings.livekit_configured,
+            "calls": settings.calls_configured,
             "devTools": settings.voice_dev_tools_enabled,
         }
 

@@ -10,7 +10,8 @@ from ..config import Settings
 from ..ejoi_backend import Companion
 from ..models import VoiceAudio
 from ..security import sign_audio, verify_audio_signature
-from ..voice.elevenlabs import ElevenLabsError
+from ..voice.catalog import CATALOG_KEYS
+from ..voice.errors import ProviderFeatureUnavailableError, VoiceProviderError
 from ..voice.service import (
     CompanionVoiceService,
     PreviewNotFoundError,
@@ -59,6 +60,8 @@ def _upstream_error(exc: Exception) -> HTTPException:
         return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc))
     if isinstance(exc, PreviewNotFoundError):
         return HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    if isinstance(exc, ProviderFeatureUnavailableError):
+        return HTTPException(status.HTTP_409_CONFLICT, str(exc))
     return HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc))
 
 
@@ -94,7 +97,7 @@ async def speech(
     """Convierte un texto en audio con la voz del companion."""
     try:
         audio = await service.speak(companion, body.text)
-    except (ElevenLabsError, VoiceBankEmptyError) as exc:
+    except (VoiceProviderError, VoiceBankEmptyError) as exc:
         raise _upstream_error(exc) from exc
     return SpeechOut(audio_url=audio_url(settings, request, audio))
 
@@ -109,7 +112,7 @@ async def sample(
 ) -> VoiceSampleOut:
     try:
         assignment, audio = await service.sample(companion)
-    except (ElevenLabsError, VoiceBankEmptyError) as exc:
+    except (VoiceProviderError, VoiceBankEmptyError) as exc:
         raise _upstream_error(exc) from exc
     return VoiceSampleOut.of(assignment, audio_url(settings, request, audio))
 
@@ -124,7 +127,7 @@ async def reassign(
 ) -> VoiceSampleOut:
     try:
         assignment, audio = await service.reassign(companion)
-    except (ElevenLabsError, VoiceBankEmptyError) as exc:
+    except (VoiceProviderError, VoiceBankEmptyError) as exc:
         raise _upstream_error(exc) from exc
     return VoiceSampleOut.of(assignment, audio_url(settings, request, audio))
 
@@ -140,7 +143,7 @@ async def design(
 ) -> DesignOut:
     try:
         description, traits, previews = await service.design(companion)
-    except ElevenLabsError as exc:
+    except VoiceProviderError as exc:
         raise _upstream_error(exc) from exc
     out: list[PreviewOut] = []
     for preview in previews:
@@ -161,7 +164,7 @@ async def promote(
 ) -> PromoteOut:
     try:
         assignment = await service.promote(companion, body.generated_voice_id, body.description)
-    except (ElevenLabsError, PreviewNotFoundError) as exc:
+    except (VoiceProviderError, PreviewNotFoundError) as exc:
         raise _upstream_error(exc) from exc
     return PromoteOut(voice=VoiceOut.of(assignment.voice_profile), settings=assignment.settings)
 
@@ -202,10 +205,13 @@ async def assign_from_backend(
             "jsonRules": body.json_rules or {},
         }
     )
+    assignment = None
     if body.voice_key:
-        assignment = await service.assign_catalog_voice(companion, body.voice_key)
-        if assignment is None:
+        if body.voice_key.upper() not in CATALOG_KEYS:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "voiceKey no es una voz del catálogo.")
-    else:
+        # Una voz de otro proveedor (p. ej. NORAH de ElevenLabs con Fish activo) no se
+        # puede usar: se elige la mejor del proveedor activo.
+        assignment = await service.assign_catalog_voice(companion, body.voice_key)
+    if assignment is None:
         assignment = await _resolve_or_fail(service, companion)
     return VoiceOut.of(assignment.voice_profile)

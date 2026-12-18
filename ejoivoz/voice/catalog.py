@@ -1,12 +1,17 @@
-"""Las 7 voces del catálogo histórico de eJoi (antes en eJoi-BE `tts.constants.ts`).
+"""Voces del catálogo, por proveedor.
+
+- ElevenLabs: las 7 voces históricas de eJoi (antes en eJoi-BE `tts.constants.ts`).
+- Fish Audio: voces de la biblioteca de fish.audio; `provider_voice_id` es el id del
+  modelo de voz (el `reference_id` de su API).
 
 Edades y estilos son una primera curaduría: ajustarlos al escucharlas.
 """
 
-CATALOG_VOICES: list[dict] = [
+ELEVENLABS_VOICES: list[dict] = [
     {
         "catalog_key": "NORAH",
-        "elevenlabs_voice_id": "kcQkGnn0HAT2JRDQ4Ljp",
+        "provider": "elevenlabs",
+        "provider_voice_id": "kcQkGnn0HAT2JRDQ4Ljp",
         "name": "Norah",
         "description": "Femenina, cálida y serena.",
         "gender": "femenino",
@@ -17,7 +22,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "CRISTINA",
-        "elevenlabs_voice_id": "nTkjq09AuYgsNR8E4sDe",
+        "provider": "elevenlabs",
+        "provider_voice_id": "nTkjq09AuYgsNR8E4sDe",
         "name": "Cristina",
         "description": "Femenina, clara y cercana.",
         "gender": "femenino",
@@ -28,7 +34,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "LIZY",
-        "elevenlabs_voice_id": "br0MPoLVxuslVxf61qHn",
+        "provider": "elevenlabs",
+        "provider_voice_id": "br0MPoLVxuslVxf61qHn",
         "name": "Lizy",
         "description": "Femenina, joven y enérgica.",
         "gender": "femenino",
@@ -39,7 +46,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "DAVID_DEEP",
-        "elevenlabs_voice_id": "K3TeN3ZVK8wnOeJ0NYqZ",
+        "provider": "elevenlabs",
+        "provider_voice_id": "K3TeN3ZVK8wnOeJ0NYqZ",
         "name": "David · profundo",
         "description": "Masculina, grave y tranquila.",
         "gender": "masculino",
@@ -50,7 +58,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "DAVID_INTENSE",
-        "elevenlabs_voice_id": "id7LQ3n0ft94moeTT1ER",
+        "provider": "elevenlabs",
+        "provider_voice_id": "id7LQ3n0ft94moeTT1ER",
         "name": "David · intenso",
         "description": "Masculina, intensa y segura.",
         "gender": "masculino",
@@ -61,7 +70,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "ABEL",
-        "elevenlabs_voice_id": "452WrNT9o8dphaYW5YGU",
+        "provider": "elevenlabs",
+        "provider_voice_id": "452WrNT9o8dphaYW5YGU",
         "name": "Abel",
         "description": "Masculina, joven y cercana.",
         "gender": "masculino",
@@ -72,7 +82,8 @@ CATALOG_VOICES: list[dict] = [
     },
     {
         "catalog_key": "ALEJANDRO",
-        "elevenlabs_voice_id": "0cheeVA5B3Cv6DGq65cT",
+        "provider": "elevenlabs",
+        "provider_voice_id": "0cheeVA5B3Cv6DGq65cT",
         "name": "Alejandro",
         "description": "Masculina, cálida y profesional.",
         "gender": "masculino",
@@ -82,5 +93,94 @@ CATALOG_VOICES: list[dict] = [
         "energy": "balanced",
     },
 ]
+
+FISH_VOICES: list[dict] = [
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_JOVEN_CERCANO",
+        "provider_voice_id": "8dedcef5c5a2492a92eddaffc1bb53b9",
+        "name": "Joven Narrador Cercano",
+        "description": "Masculina, joven, relajada y conversacional.",
+        "gender": "masculino",
+        "age_min": 20,
+        "age_max": 34,
+        "styles": ["calido", "sereno"],
+        "energy": "soft",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_COLOMBIANA_CALIDA",
+        "provider_voice_id": "e296306da5d449999f6e35c2b9f60aea",
+        "name": "Colombiana cálida",
+        "description": "Femenina, cálida, serena y expresiva; acento latinoamericano.",
+        "gender": "femenino",
+        "age_min": 28,
+        "age_max": 45,
+        "styles": ["calido", "sereno"],
+        "energy": "soft",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_JOVEN_SUAVE",
+        "provider_voice_id": "779cbebcb4c04e74b73080a44bc98358",
+        "name": "Joven suave",
+        "description": "Femenina, joven, suave y conversacional.",
+        "gender": "femenino",
+        "age_min": 18,
+        "age_max": 28,
+        "styles": ["calido", "sereno"],
+        "energy": "balanced",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_MUJER_ENERGICA",
+        "provider_voice_id": "5e816f5a0658460b960881a24733c418",
+        "name": "Mujer enérgica",
+        "description": "Femenina, joven, amable y enérgica; acento latinoamericano.",
+        "gender": "femenino",
+        "age_min": 22,
+        "age_max": 34,
+        "styles": ["energico", "profesional"],
+        "energy": "intense",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_CHICA_ALEGRE",
+        "provider_voice_id": "35929683c49c4ec0bf779dc07d22620b",
+        "name": "Chica alegre",
+        "description": "Femenina, joven, brillante y rápida.",
+        "gender": "femenino",
+        "age_min": 18,
+        "age_max": 26,
+        "styles": ["energico", "jugueton"],
+        "energy": "intense",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_ADAM",
+        "provider_voice_id": "9deec9a061894a93a133d2bf45d2e4c0",
+        "name": "Adam",
+        "description": "Masculina, adulta, segura y enérgica.",
+        "gender": "masculino",
+        "age_min": 30,
+        "age_max": 48,
+        "styles": ["seguro", "energico"],
+        "energy": "intense",
+    },
+    {
+        "provider": "fish",
+        "catalog_key": "FISH_ELITE",
+        "provider_voice_id": "dc0746cd45dd40deb6bca32dc87fd7f5",
+        "name": "Elite",
+        "description": "Masculina, adulta, grave, pausada y profesional.",
+        "gender": "masculino",
+        "age_min": 30,
+        "age_max": 50,
+        "styles": ["seguro", "profesional"],
+        "energy": "balanced",
+    },
+]
+
+CATALOG_VOICES: list[dict] = ELEVENLABS_VOICES + FISH_VOICES
 
 CATALOG_KEYS = {voice["catalog_key"] for voice in CATALOG_VOICES}

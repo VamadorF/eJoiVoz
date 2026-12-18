@@ -225,8 +225,10 @@ async def test_health(client):
     assert res.json() == {
         "ok": True,
         "service": "ejoivoz",
+        "ttsProvider": "elevenlabs",
+        "fish": True,
         "elevenlabs": True,
-        "livekit": True,
+        "calls": True,
         "devTools": True,
     }
 
@@ -257,3 +259,16 @@ async def test_cors_allows_web_client_headers(settings):
     assert res.status_code == 200
     assert res.headers["access-control-allow-origin"] == "https://www.ejoi.cl"
     assert res.headers["access-control-allow-credentials"] == "true"
+
+
+async def test_without_jwt_secret_ejoi_be_validates_the_token(client, backend, settings):
+    settings.jwt_secret = None
+    token = make_token(secret="firmado-por-eJoi-BE-con-otro-secreto-largo")
+    res = await client.get("/v1/voice", headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 200
+    # Una sola consulta a eJoi-BE: valida el token y trae el companion.
+    assert backend.call_count == 1
+
+    backend.mock(return_value=httpx.Response(401))
+    res = await client.get("/v1/voice", headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 401

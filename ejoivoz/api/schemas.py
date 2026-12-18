@@ -9,6 +9,7 @@ from ..models import CompanionVoice, VoiceProfile
 
 class VoiceOut(BaseModel):
     id: str
+    provider: str
     name: str
     description: str | None
     source: str
@@ -23,6 +24,7 @@ class VoiceOut(BaseModel):
     def of(cls, voice: VoiceProfile) -> VoiceOut:
         return cls(
             id=voice.id,
+            provider=voice.provider,
             name=voice.name,
             description=voice.description,
             source=voice.source,
@@ -95,9 +97,8 @@ class SpeechOut(BaseModel):
 
 class CallOut(BaseModel):
     call_id: str = Field(serialization_alias="callId")
-    room_name: str = Field(serialization_alias="roomName")
-    livekit_url: str = Field(serialization_alias="livekitUrl")
-    token: str
+    # Ruta del WebSocket de audio (relativa a este servicio), con su ticket de un solo uso.
+    stream_path: str = Field(serialization_alias="streamPath")
     max_seconds: int = Field(serialization_alias="maxSeconds")
     voice: VoiceOut
 

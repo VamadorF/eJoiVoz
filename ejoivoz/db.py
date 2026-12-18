@@ -1,6 +1,7 @@
 """Conexión a la base propia de eJoiVoz (SQLAlchemy async)."""
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -47,4 +48,11 @@ async def get_session() -> AsyncIterator[AsyncSession]:
     if _sessionmaker is None:
         raise RuntimeError("La base de datos no está inicializada.")
     async with _sessionmaker() as session:
+        yield session
+
+
+@asynccontextmanager
+async def session_scope() -> AsyncIterator[AsyncSession]:
+    """Sesión corta, para código que vive más que un request (p. ej. una llamada)."""
+    async for session in get_session():
         yield session

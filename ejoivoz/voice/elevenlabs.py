@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from .errors import VoiceProviderError
+
 logger = logging.getLogger(__name__)
 
 ELEVENLABS_BASE_URL = "https://api.elevenlabs.io"
@@ -16,7 +18,7 @@ DESIGN_TIMEOUT_SECONDS = 90.0
 DEFAULT_TIMEOUT_SECONDS = 60.0
 
 
-class ElevenLabsError(Exception):
+class ElevenLabsError(VoiceProviderError):
     """ElevenLabs falló o no está configurado."""
 
 

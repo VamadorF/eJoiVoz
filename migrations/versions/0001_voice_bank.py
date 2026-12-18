@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 import sqlalchemy as sa
 from alembic import op
 
-from ejoivoz.voice.catalog import CATALOG_VOICES
+from ejoivoz.voice.catalog import ELEVENLABS_VOICES
 
 revision = "0001_voice_bank"
 down_revision = None
@@ -89,13 +89,15 @@ def upgrade() -> None:
         [
             {
                 "id": str(uuid.uuid4()),
-                **voice,
+                # Esquema de esta revisión: la columna todavía se llama elevenlabs_voice_id.
+                **{k: v for k, v in voice.items() if k not in ("provider", "provider_voice_id")},
+                "elevenlabs_voice_id": voice["provider_voice_id"],
                 "source": "catalog",
                 "active": True,
                 "created_at": now,
                 "updated_at": now,
             }
-            for voice in CATALOG_VOICES
+            for voice in ELEVENLABS_VOICES
         ],
     )
 

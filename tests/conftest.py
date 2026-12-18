@@ -56,14 +56,14 @@ def settings(tmp_path) -> Settings:
         jwt_secret=JWT_SECRET,
         database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
         ejoi_be_url=EJOI_BE,
+        tts_provider="elevenlabs",
         elevenlabs_api_key="el-test-key",
+        fish_api_key="fish-test-key",
         enable_voice_dev_tools=True,
         app_env="development",
         public_base_url="http://voz.test",
         internal_api_token="internal-token",
-        livekit_url="wss://ejoi.livekit.test",
-        livekit_api_key="lk-key",
-        livekit_api_secret="lk-secret-that-is-long-enough-for-hs256",
+        openai_api_key="sk-test",
     )
 
 
